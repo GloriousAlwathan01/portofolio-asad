@@ -1,0 +1,911 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<title>Muhammad Asad Alwathan — IT Specialist &amp; Web Developer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<script src="https://cdn.tailwindcss.com"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/react-dom/18.2.0/umd/react-dom.production.min.js" crossorigin></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/babel-standalone/7.23.5/babel.min.js"></script>
+<script>
+  tailwind.config = {
+    theme: {
+      extend: {
+        fontFamily: {
+          display: ['"Space Grotesk"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          sans: ['Inter', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+          mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+        },
+        colors: {
+          ink: {
+            950: '#070b14',
+            900: '#0a0f1a',
+            850: '#0e1522',
+            800: '#111a2b',
+            700: '#1b2438',
+            600: '#273148',
+          },
+        },
+      },
+    },
+  };
+</script>
+<style>
+  :root {
+    color-scheme: dark;
+    box-sizing: border-box;
+    padding-top: env(safe-area-inset-top, 0px);
+    padding-bottom: env(safe-area-inset-bottom, 0px);
+  }
+  *, *::before, *::after { box-sizing: inherit; }
+  html { scroll-padding-top: calc(76px + env(safe-area-inset-top, 0px)); -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background-color: #0a0f1a;
+    color: #e2e8f0;
+    font-family: Inter, ui-sans-serif, system-ui, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    overflow-x: hidden;
+  }
+
+  /* Faint engineering grid — reads as network/topology paper, not decoration for its own sake */
+  .grid-field {
+    background-image:
+      linear-gradient(to right, rgba(148,163,184,.055) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(148,163,184,.055) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 35%, transparent 78%);
+    -webkit-mask-image: radial-gradient(ellipse 90% 60% at 50% 0%, #000 35%, transparent 78%);
+  }
+
+  .glass {
+    background: rgba(10, 15, 26, .72);
+    backdrop-filter: saturate(160%) blur(14px);
+    -webkit-backdrop-filter: saturate(160%) blur(14px);
+  }
+
+  .hairline { border-color: rgba(148,163,184,.14); }
+
+  .link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-size: 0% 1px;
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    transition: background-size .28s ease;
+  }
+  .link-underline:hover { background-size: 100% 1px; }
+
+  .pulse-dot::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 9999px;
+    background: #34d399;
+    animation: ping 2.4s cubic-bezier(0, 0, .2, 1) infinite;
+  }
+  @keyframes ping { 75%, 100% { transform: scale(2.4); opacity: 0; } }
+
+  .reveal { opacity: 0; transform: translateY(14px); }
+  .reveal.is-in { opacity: 1; transform: none; transition: opacity .6s ease, transform .6s cubic-bezier(.22,.8,.3,1); }
+
+  /* Visible keyboard focus everywhere */
+  :focus-visible {
+    outline: 2px solid #22d3ee;
+    outline-offset: 3px;
+    border-radius: 6px;
+  }
+
+  ::selection { background: rgba(34,211,238,.3); color: #f8fafc; }
+
+  ::-webkit-scrollbar { width: 11px; height: 11px; }
+  ::-webkit-scrollbar-track { background: #070b14; }
+  ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 99px; border: 3px solid #070b14; }
+  ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+  .scroll-x { overflow-x: auto; }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation-duration: .001ms !important; animation-iteration-count: 1 !important; transition-duration: .001ms !important; scroll-behavior: auto !important; }
+    .reveal { opacity: 1; transform: none; }
+  }
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<script type="text/babel" data-presets="react">
+const { useState, useEffect, useRef, useMemo, useCallback } = React;
+
+/* ---------------------------------------------------------------- icons */
+const svg = (props, children) => (
+  <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" strokeWidth={props.sw || 1.6} strokeLinecap="round" strokeLinejoin="round"
+       className={props.className || 'w-5 h-5'} aria-hidden="true">{children}</svg>
+);
+
+const IconCode      = p => svg(p, <g key="a"><path d="m16 18 6-6-6-6"/><path d="m8 6-6 6 6 6"/></g>);
+const IconNetwork   = p => svg(p, <g key="a"><rect x="9" y="2" width="6" height="6" rx="1.5"/><rect x="2" y="16" width="6" height="6" rx="1.5"/><rect x="16" y="16" width="6" height="6" rx="1.5"/><path d="M12 8v4M5 16v-2a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2v2"/></g>);
+const IconPalette   = p => svg(p, <g key="a"><circle cx="13.5" cy="6.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="17.5" cy="10.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="8.5" cy="7.5" r="1.2" fill="currentColor" stroke="none"/><circle cx="6.5" cy="12.5" r="1.2" fill="currentColor" stroke="none"/><path d="M12 2a10 10 0 1 0 0 20 2 2 0 0 0 1.6-3.2l-.4-.6a2 2 0 0 1 1.6-3.2H18a4 4 0 0 0 4-4 10 10 0 0 0-10-9Z"/></g>);
+const IconShield    = p => svg(p, <g key="a"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10Z"/><path d="m9 12 2 2 4-4"/></g>);
+const IconMail      = p => svg(p, <g key="a"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2.5 6.5 8.4 5.6a2 2 0 0 0 2.2 0l8.4-5.6"/></g>);
+const IconLinkedin  = p => svg(p, <g key="a"><rect x="2" y="2" width="20" height="20" rx="3"/><path d="M7 10v7M7 7.2v.1M11.5 17v-4a2.5 2.5 0 0 1 5 0v4"/><path d="M11.5 17v-6"/></g>);
+const IconGithub    = p => svg(p, <g key="a"><path d="M9 19c-4 1.4-4-2.2-6-2.8m12 5v-3.4a3 3 0 0 0-.8-2.3c2.7-.3 5.5-1.4 5.5-6a4.7 4.7 0 0 0-1.3-3.2 4.3 4.3 0 0 0-.1-3.3s-1-.3-3.4 1.3a11.6 11.6 0 0 0-6 0C6.5 2.8 5.5 3.1 5.5 3.1a4.3 4.3 0 0 0-.1 3.3A4.7 4.7 0 0 0 4 9.6c0 4.6 2.8 5.7 5.5 6a3 3 0 0 0-.8 2.3V21"/></g>);
+const IconPin       = p => svg(p, <g key="a"><path d="M20 10c0 5.5-8 12-8 12s-8-6.5-8-12a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.6"/></g>);
+const IconExternal  = p => svg(p, <g key="a"><path d="M15 3h6v6"/><path d="M10 14 21 3"/><path d="M19 13.5V19a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2h5.5"/></g>);
+const IconMenu      = p => svg(p, <g key="a"><path d="M3 6h18M3 12h18M3 18h18"/></g>);
+const IconClose     = p => svg(p, <g key="a"><path d="M18 6 6 18M6 6l12 12"/></g>);
+const IconArrow     = p => svg(p, <g key="a"><path d="M5 12h14"/><path d="m13 6 6 6-6 6"/></g>);
+const IconCal       = p => svg(p, <g key="a"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M8 3v4M16 3v4M3 10h18"/></g>);
+
+/* ------------------------------------------------------------------ data */
+const NAV = [
+  { id: 'home',           label: 'Home' },
+  { id: 'about',          label: 'About & Skills' },
+  { id: 'certifications', label: 'Certifications' },
+  { id: 'projects',       label: 'Projects' },
+  { id: 'experience',     label: 'Experience' },
+  { id: 'contact',        label: 'Contact' },
+];
+
+const SKILL_GROUPS = [
+  {
+    key: 'web',
+    name: 'Web Development',
+    Icon: IconCode,
+    tone: 'cyan',
+    blurb: 'Membangun aplikasi web kustom dari front-end sampai basis data, serta mengelola situs berbasis CMS.',
+    items: ['HTML5','CSS3','JavaScript (ES6+)','PHP','MySQL','Bootstrap','Node.js','WordPress','Elementor','Git','VS Code'],
+  },
+  {
+    key: 'infra',
+    name: 'IT Infrastructure & Networking',
+    Icon: IconNetwork,
+    tone: 'emerald',
+    blurb: 'Merancang dan merawat jaringan, server ujian, serta perangkat operasional harian sebuah institusi.',
+    items: ['MikroTik RouterOS (MTCNA)','System Administration','LAN/WAN Setup','Troubleshooting Hardware & Software','Server CBT/ANBK','Dapodik Management','Linux','Windows'],
+  },
+  {
+    key: 'design',
+    name: 'Design & Soft Skills',
+    Icon: IconPalette,
+    tone: 'cyan',
+    blurb: 'Mendukung pekerjaan teknis dengan kemampuan visual dan komunikasi di depan kelas maupun tim.',
+    items: ['CorelDRAW','Adobe Lightroom','Problem Solving','Teaching & Public Speaking'],
+  },
+];
+
+const CERTS = [
+  { title: 'MikroTik Certified Network Associate (MTCNA)', issuer: 'MikroTik', year: '2024', code: '2407NA727', tone: 'emerald' },
+  { title: 'Junior Web Developer', issuer: 'Balai Besar Pelatihan Vokasi dan Produktivitas (BBPVP)', year: '2025', code: null, tone: 'cyan' },
+  { title: 'Junior Graphic Designer', issuer: 'Balai Besar Pelatihan Vokasi dan Produktivitas (BBPVP)', year: '2024', code: null, tone: 'cyan' },
+  { title: 'Operator Komputer Muda', issuer: 'Badan Nasional Sertifikasi Profesi (BNSP)', year: '2021', code: null, tone: 'emerald' },
+];
+
+const PROJECTS = [
+  {
+    title: 'SAST UI – Sistem Informasi Surat Tugas Fakultas',
+    category: 'Web Application',
+    filter: 'web',
+    tech: ['PHP','MySQL','Bootstrap','JavaScript'],
+    desc: 'Aplikasi web internal untuk pengelolaan & digitalisasi alur surat penugasan fakultas.',
+    points: [
+      'Digitalisasi alur pengajuan sampai persetujuan surat tugas yang sebelumnya berbasis kertas.',
+      'Basis data MySQL untuk arsip surat sehingga riwayat penugasan mudah ditelusuri.',
+      'Antarmuka Bootstrap yang ringan dan dapat dipakai staf tanpa pelatihan panjang.',
+    ],
+  },
+  {
+    title: 'Pengembangan & Manajemen Lab Komputer – SMA Daarul Ilmi Cipeundeuy',
+    category: 'IT Infrastructure',
+    filter: 'infra',
+    tech: ['MikroTik MTCNA','LAN','Server CBT/ANBK','Hardware Maintenance'],
+    desc: 'Merancang topologi jaringan LAN, konfigurasi jaringan, persiapan server ujian digital, pemeliharaan puluhan unit PC, dan penyusunan SOP Lab.',
+    points: [
+      'Merancang topologi jaringan LAN dan melakukan konfigurasi jaringan lab.',
+      'Menyiapkan server ujian digital untuk pelaksanaan CBT/ANBK.',
+      'Pemeliharaan puluhan unit PC agar siap dipakai setiap hari belajar.',
+      'Menyusun SOP Lab sebagai acuan operasional harian.',
+    ],
+  },
+  {
+    title: 'Platform Digital & LMS Sekolah – SMA IT Daarul Adzkia',
+    category: 'Web Application',
+    filter: 'web',
+    tech: ['WordPress','Elementor','Tutor LMS','GamiPress'],
+    desc: 'Portal terpadu website sekolah, pembelajaran online, dan sistem ujian berbasis komputer.',
+    points: [
+      'Satu portal yang menggabungkan profil sekolah, kelas online, dan ujian berbasis komputer.',
+      'Tutor LMS untuk materi dan penilaian, GamiPress untuk memicu keterlibatan siswa.',
+      'Tata letak Elementor agar tim sekolah bisa memperbarui konten sendiri.',
+    ],
+  },
+  {
+    title: 'Website Perusahaan – Marenova International Maritime Surveyors',
+    category: 'Web Application',
+    filter: 'web',
+    tech: ['HTML5','CSS3','JavaScript','Git'],
+    desc: 'Website profil perusahaan multi-halaman yang responsif untuk layanan survei maritim internasional.',
+    points: [
+      'Struktur multi-halaman untuk profil, layanan, dan kontak perusahaan.',
+      'Tampilan responsif yang rapi dari layar ponsel sampai desktop.',
+      'Kode dikelola dengan Git untuk pelacakan revisi.',
+    ],
+  },
+  {
+    title: 'Website Riset – Computational Intelligence FEB UI',
+    category: 'Web Application',
+    filter: 'web',
+    tech: ['WordPress','Custom CSS','PHP'],
+    desc: 'Platform publikasi ilmiah & kecerdasan komputasi finansial FEB UI.',
+    points: [
+      'Wadah publikasi ilmiah bidang kecerdasan komputasi finansial.',
+      'Custom CSS dan penyesuaian PHP agar tampilan selaras dengan identitas fakultas.',
+    ],
+  },
+];
+
+const FILTERS = [
+  { key: 'all',   label: 'All' },
+  { key: 'web',   label: 'Web Apps' },
+  { key: 'infra', label: 'IT Infrastructure' },
+];
+
+const EXPERIENCE = [
+  {
+    role: 'Technical Support (Magang)',
+    org: 'FEB Universitas Indonesia',
+    period: 'Jan 2026 – Jun 2026',
+    current: true,
+    detail: 'Pengelolaan infrastruktur IT, pemeliharaan jaringan lab, dan troubleshooting teknis operasional fakultas.',
+  },
+  {
+    role: 'IT Laboratory Administrator & IT Teacher',
+    org: 'SMA Daarul Ilmi Cipeundeuy',
+    period: 'Juli 2023 – Nov 2025',
+    detail: 'Maintenance & operasional lab komputer, mengajar mata pelajaran IT, dan setup server ujian.',
+  },
+  {
+    role: 'Operator Sekolah',
+    org: 'SMA Daarul Ilmi Cipeundeuy',
+    period: 'Sep 2024 – Nov 2025',
+    detail: 'Pengelolaan dan pembaruan data Sistem Informasi Dapodik (Siswa, Guru, Sarpras) serta sinkronisasi data rutin.',
+  },
+  {
+    role: 'Tim Maintenance Lapangan',
+    org: 'Porprov Jawa Barat',
+    period: '2022',
+    detail: 'Dukungan teknis dan pemeliharaan perangkat di lapangan selama kegiatan ajang olahraga provinsi.',
+  },
+];
+
+const EMAIL = 'alwathanbussines@gmail.com';
+const LINKEDIN = 'www.linkedin.com/in/muhammad-asad-alwathan-565109245';
+
+/* ------------------------------------------------------------- utilities */
+const tone = {
+  cyan:    { text: 'text-cyan-300',    ring: 'ring-cyan-400/25',    bg: 'bg-cyan-400/10',    dot: 'bg-cyan-400',    glow: 'group-hover:border-cyan-400/40' },
+  emerald: { text: 'text-emerald-300', ring: 'ring-emerald-400/25', bg: 'bg-emerald-400/10', dot: 'bg-emerald-400', glow: 'group-hover:border-emerald-400/40' },
+};
+
+function scrollTo(id) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  const reduce = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  el.scrollIntoView({ behavior: reduce ? 'auto' : 'smooth', block: 'start' });
+}
+
+function Reveal({ children, delay = 0, className = '' }) {
+  const ref = useRef(null);
+  const [seen, setSeen] = useState(false);
+  useEffect(() => {
+    const node = ref.current;
+    if (!node || seen) return;
+    const io = new IntersectionObserver(([e]) => {
+      if (e.isIntersecting) { setSeen(true); io.disconnect(); }
+    }, { threshold: 0.12, rootMargin: '0px 0px -8% 0px' });
+    io.observe(node);
+    return () => io.disconnect();
+  }, [seen]);
+  return (
+    <div ref={ref} className={'reveal ' + (seen ? 'is-in ' : '') + className} style={{ transitionDelay: seen ? delay + 'ms' : '0ms' }}>
+      {children}
+    </div>
+  );
+}
+
+function SectionHead({ index, title, lead }) {
+  return (
+    <div className="max-w-2xl">
+      <div className="flex items-baseline gap-3">
+        <span className="font-mono text-xs text-cyan-400/70 tabular-nums">{index}</span>
+        <h2 className="font-display text-3xl sm:text-4xl font-semibold tracking-tight text-slate-50">{title}</h2>
+      </div>
+      {lead && <p className="mt-4 text-slate-400 leading-relaxed">{lead}</p>}
+    </div>
+  );
+}
+
+/* ---------------------------------------------------------------- header */
+function Header({ active }) {
+  const [open, setOpen] = useState(false);
+  const [solid, setSolid] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setSolid(window.scrollY > 12);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    const onKey = e => { if (e.key === 'Escape') setOpen(false); };
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, []);
+
+  const go = id => { setOpen(false); scrollTo(id); };
+
+  return (
+    <header
+      className={'fixed left-0 right-0 z-50 transition-colors duration-300 ' + (solid ? 'glass border-b hairline' : 'border-b border-transparent')}
+      style={{ top: 0, paddingTop: 'env(safe-area-inset-top, 0px)' }}
+    >
+      <div className="mx-auto flex h-[68px] max-w-6xl items-center justify-between px-5 sm:px-8">
+        <a href="#home" onClick={e => { e.preventDefault(); go('home'); }}
+           className="group flex items-center gap-2.5" aria-label="Muhammad Asad Alwathan — kembali ke atas">
+          <span className="grid h-9 w-9 place-items-center rounded-lg border hairline bg-ink-850 font-display text-sm font-bold text-cyan-300 transition-colors group-hover:border-cyan-400/40">MA</span>
+          <span className="hidden font-display text-[15px] font-medium tracking-tight text-slate-200 sm:block">
+            Asad Alwathan
+          </span>
+        </a>
+
+        <nav className="hidden items-center gap-1 lg:flex" aria-label="Navigasi utama">
+          {NAV.map(n => (
+            <a key={n.id} href={'#' + n.id}
+               onClick={e => { e.preventDefault(); go(n.id); }}
+               aria-current={active === n.id ? 'true' : undefined}
+               className={'rounded-full px-3.5 py-2 text-sm transition-colors ' +
+                 (active === n.id ? 'text-cyan-300 bg-cyan-400/10' : 'text-slate-400 hover:text-slate-100')}>
+              {n.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2">
+          <a href={'mailto:' + EMAIL}
+             className="hidden rounded-full border border-cyan-400/30 bg-cyan-400/5 px-4 py-2 text-sm font-medium text-cyan-200 transition-colors hover:bg-cyan-400/15 sm:inline-block">
+            Hire me
+          </a>
+          <button onClick={() => setOpen(v => !v)}
+                  aria-expanded={open} aria-label={open ? 'Tutup menu' : 'Buka menu'}
+                  className="grid h-10 w-10 place-items-center rounded-lg border hairline text-slate-300 lg:hidden">
+            {open ? <IconClose /> : <IconMenu />}
+          </button>
+        </div>
+      </div>
+
+      {open && (
+        <div className="glass border-t hairline lg:hidden">
+          <nav className="mx-auto max-w-6xl px-5 py-3 sm:px-8" aria-label="Navigasi seluler">
+            {NAV.map(n => (
+              <a key={n.id} href={'#' + n.id}
+                 onClick={e => { e.preventDefault(); go(n.id); }}
+                 className={'block border-b hairline py-3 text-[15px] last:border-0 ' +
+                   (active === n.id ? 'text-cyan-300' : 'text-slate-300')}>
+                {n.label}
+              </a>
+            ))}
+          </nav>
+        </div>
+      )}
+    </header>
+  );
+}
+
+/* ------------------------------------------------------------------ hero */
+function StatusRow({ label, value, accent }) {
+  return (
+    <div className="flex items-start justify-between gap-6 border-b hairline py-3 last:border-0">
+      <span className="font-mono text-[11px] leading-5 text-slate-500">{label}</span>
+      <span className={'text-right font-mono text-[12px] leading-5 ' + (accent || 'text-slate-300')}>{value}</span>
+    </div>
+  );
+}
+
+function Hero() {
+  return (
+    <section id="home" className="relative scroll-mt-24">
+      <div className="grid-field pointer-events-none absolute inset-0" aria-hidden="true" />
+      <div className="absolute inset-x-0 top-0 h-px bg-gradient-to-r from-transparent via-cyan-400/25 to-transparent" aria-hidden="true" />
+
+      <div className="relative mx-auto max-w-6xl px-5 pb-20 pt-28 sm:px-8 sm:pb-28 sm:pt-36 lg:pt-44">
+        <div className="grid gap-14 lg:grid-cols-[1.15fr_.85fr] lg:items-center lg:gap-16">
+
+          <div>
+            <div className="inline-flex items-center gap-2.5 rounded-full border border-emerald-400/25 bg-emerald-400/[.07] py-1.5 pl-3 pr-4">
+              <span className="relative inline-flex h-2 w-2">
+                <span className="pulse-dot absolute inline-flex h-2 w-2 rounded-full" />
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-emerald-400" />
+              </span>
+              <span className="text-[13px] font-medium text-emerald-300">Available for IT &amp; Web Projects</span>
+            </div>
+
+            <h1 className="mt-7 font-display text-[2.6rem] font-semibold leading-[1.05] tracking-tight text-slate-50 sm:text-6xl">
+              Muhammad<br />Asad Alwathan
+            </h1>
+
+            <p className="mt-5 max-w-xl font-display text-lg leading-snug text-slate-300 sm:text-xl">
+              IT Specialist &amp; Web Developer
+              <span className="mx-2.5 inline-block h-4 w-px translate-y-[2px] bg-slate-600" aria-hidden="true" />
+              <span className="text-emerald-300">MTCNA Certified</span>
+            </p>
+
+            <p className="mt-6 max-w-[62ch] leading-relaxed text-slate-400">
+              Lulusan Teknik Informatika (S1) dengan pengalaman profesional dalam mengelola infrastruktur IT,
+              jaringan MikroTik, sistem laboratorium, serta pengembangan aplikasi web kustom.
+            </p>
+
+            <div className="mt-9 flex flex-wrap items-center gap-3">
+              <button onClick={() => scrollTo('projects')}
+                      className="group inline-flex items-center gap-2 rounded-full bg-cyan-400 px-6 py-3 text-sm font-semibold text-ink-950 transition-colors hover:bg-cyan-300">
+                View work
+                <IconArrow className="h-4 w-4 transition-transform group-hover:translate-x-0.5" />
+              </button>
+              <button onClick={() => scrollTo('contact')}
+                      className="inline-flex items-center gap-2 rounded-full border hairline bg-ink-850/60 px-6 py-3 text-sm font-medium text-slate-200 transition-colors hover:border-cyan-400/40 hover:text-cyan-200">
+                Contact me
+              </button>
+            </div>
+          </div>
+
+          {/* The one bold element: a console-style status readout */}
+          <div className="relative">
+            <div className="absolute -inset-px rounded-2xl bg-gradient-to-b from-cyan-400/20 via-transparent to-emerald-400/15" aria-hidden="true" />
+            <div className="relative rounded-2xl border hairline bg-ink-900/90 p-5 sm:p-6">
+              <div className="flex items-center justify-between border-b hairline pb-3">
+                <span className="font-mono text-[11px] text-slate-500">status</span>
+                <span className="flex items-center gap-1.5">
+                  <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+                  <span className="font-mono text-[11px] text-emerald-300">online</span>
+                </span>
+              </div>
+              <div className="pt-1">
+                <StatusRow label="role" value="IT Specialist / Web Dev" />
+                <StatusRow label="based in" value="Bekasi, Jawa Barat" />
+                <StatusRow label="mtcna id" value="2407NA727" accent="text-emerald-300" />
+                <StatusRow label="stack" value="PHP · MySQL · MikroTik" />
+                <StatusRow label="focus" value="Jaringan & aplikasi web" accent="text-cyan-300" />
+                <StatusRow label="open to" value="Freelance & full-time" />
+              </div>
+              <div className="mt-4 rounded-lg border hairline bg-ink-950/70 px-3.5 py-3">
+                <p className="font-mono text-[11px] leading-relaxed text-slate-500">
+                  <span className="text-cyan-400">$</span> 4 sertifikasi · 5 proyek · 4 peran profesional
+                </p>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- skills */
+function Skills() {
+  const [tab, setTab] = useState(SKILL_GROUPS[0].key);
+  const group = SKILL_GROUPS.find(g => g.key === tab);
+  const t = tone[group.tone];
+  const Icon = group.Icon;
+
+  return (
+    <section id="about" className="scroll-mt-24 border-t hairline bg-ink-950/40">
+      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <Reveal>
+          <SectionHead
+            index="01"
+            title="About & skills"
+            lead="Pekerjaan saya berdiri di dua kaki: merawat infrastruktur agar tetap menyala, dan membangun aplikasi web yang dipakai orang setiap hari. Pilih salah satu kelompok untuk melihat rinciannya."
+          />
+        </Reveal>
+
+        <Reveal delay={80}>
+          <div className="scroll-x mt-10 -mx-5 px-5 sm:mx-0 sm:px-0">
+            <div role="tablist" aria-label="Kelompok keahlian" className="flex w-max gap-2 sm:w-auto sm:flex-wrap">
+              {SKILL_GROUPS.map(g => {
+                const on = g.key === tab;
+                const gt = tone[g.tone];
+                return (
+                  <button key={g.key} role="tab" aria-selected={on} onClick={() => setTab(g.key)}
+                          className={'inline-flex items-center gap-2 whitespace-nowrap rounded-full border px-4 py-2.5 text-sm transition-colors ' +
+                            (on ? gt.bg + ' ' + gt.text + ' border-current/30' : 'hairline text-slate-400 hover:text-slate-200')}
+                          style={on ? { borderColor: 'currentColor' } : undefined}>
+                    <g.Icon className="h-4 w-4" />
+                    {g.name}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+        </Reveal>
+
+        <Reveal delay={140}>
+          <div role="tabpanel" className="mt-6 rounded-2xl border hairline bg-ink-900/70 p-6 sm:p-8">
+            <div className="flex flex-col gap-6 sm:flex-row sm:items-start sm:justify-between">
+              <div className="max-w-xl">
+                <div className={'inline-flex h-11 w-11 items-center justify-center rounded-xl ' + t.bg + ' ' + t.text}>
+                  <Icon className="h-5 w-5" />
+                </div>
+                <h3 className="mt-4 font-display text-xl font-semibold text-slate-100">{group.name}</h3>
+                <p className="mt-2 leading-relaxed text-slate-400">{group.blurb}</p>
+              </div>
+              <div className="shrink-0 rounded-xl border hairline bg-ink-950/60 px-4 py-3 text-center">
+                <div className={'font-display text-2xl font-semibold ' + t.text}>{group.items.length}</div>
+                <div className="mt-0.5 text-[11px] text-slate-500">tools &amp; kemampuan</div>
+              </div>
+            </div>
+
+            <ul className="mt-7 flex flex-wrap gap-2">
+              {group.items.map(item => (
+                <li key={item}
+                    className="group flex items-center gap-2 rounded-lg border hairline bg-ink-850/80 px-3 py-2 text-[13px] text-slate-300 transition-colors hover:border-slate-500/40 hover:text-slate-100">
+                  <span className={'h-1.5 w-1.5 shrink-0 rounded-full ' + t.dot + ' opacity-60 transition-opacity group-hover:opacity-100'} />
+                  {item}
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------- certifications */
+function Certifications() {
+  return (
+    <section id="certifications" className="scroll-mt-24 border-t hairline">
+      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <Reveal>
+          <SectionHead
+            index="02"
+            title="Certifications"
+            lead="Sertifikasi resmi yang menopang pekerjaan jaringan, pengembangan web, dan desain."
+          />
+        </Reveal>
+
+        <div className="mt-10 grid gap-4 sm:grid-cols-2">
+          {CERTS.map((c, i) => {
+            const t = tone[c.tone];
+            return (
+              <Reveal key={c.title} delay={i * 70}>
+                <article className="group flex h-full gap-4 rounded-2xl border hairline bg-ink-900/70 p-5 transition-colors hover:border-slate-500/35 sm:p-6">
+                  <div className={'mt-0.5 grid h-11 w-11 shrink-0 place-items-center rounded-xl ring-1 ' + t.bg + ' ' + t.ring + ' ' + t.text}>
+                    <IconShield className="h-5 w-5" />
+                  </div>
+                  <div className="min-w-0">
+                    <h3 className="font-display text-[17px] font-semibold leading-snug text-slate-100">{c.title}</h3>
+                    <p className="mt-1.5 text-sm leading-relaxed text-slate-400">Issued by {c.issuer}</p>
+                    <div className="mt-3 flex flex-wrap items-center gap-2">
+                      <span className="rounded-md border hairline bg-ink-950/60 px-2 py-1 font-mono text-[11px] text-slate-400">{c.year}</span>
+                      {c.code && (
+                        <span className={'rounded-md px-2 py-1 font-mono text-[11px] ' + t.bg + ' ' + t.text}>No: {c.code}</span>
+                      )}
+                    </div>
+                  </div>
+                </article>
+              </Reveal>
+            );
+          })}
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* -------------------------------------------------------------- projects */
+function ProjectCard({ p }) {
+  const t = p.filter === 'infra' ? tone.emerald : tone.cyan;
+  return (
+    <article className="group flex h-full flex-col rounded-2xl border hairline bg-ink-900/70 p-6 transition-colors hover:border-slate-500/35">
+      <div className="flex items-start justify-between gap-4">
+        <span className={'inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium ' + t.bg + ' ' + t.text}>
+          <span className={'h-1.5 w-1.5 rounded-full ' + t.dot} />
+          {p.category}
+        </span>
+        <button
+          type="button"
+          aria-label={'Buka detail ' + p.title}
+          className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border hairline text-slate-500 transition-colors hover:border-cyan-400/40 hover:text-cyan-300">
+          <IconExternal className="h-4 w-4" />
+        </button>
+      </div>
+
+      <h3 className="mt-4 font-display text-lg font-semibold leading-snug text-slate-100">{p.title}</h3>
+      <p className="mt-2.5 text-sm leading-relaxed text-slate-400">{p.desc}</p>
+
+      <ul className="mt-4 space-y-2 border-l hairline pl-4">
+        {p.points.map(pt => (
+          <li key={pt} className="text-[13px] leading-relaxed text-slate-400">{pt}</li>
+        ))}
+      </ul>
+
+      <ul className="mt-auto flex flex-wrap gap-1.5 pt-6">
+        {p.tech.map(tech => (
+          <li key={tech} className="rounded-md border hairline bg-ink-850/70 px-2 py-1 font-mono text-[11px] text-slate-400">{tech}</li>
+        ))}
+      </ul>
+    </article>
+  );
+}
+
+function Projects() {
+  const [filter, setFilter] = useState('all');
+  const list = useMemo(
+    () => filter === 'all' ? PROJECTS : PROJECTS.filter(p => p.filter === filter),
+    [filter]
+  );
+
+  return (
+    <section id="projects" className="scroll-mt-24 border-t hairline bg-ink-950/40">
+      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <Reveal>
+          <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
+            <SectionHead
+              index="03"
+              title="Featured projects"
+              lead="Lima pekerjaan yang mewakili dua sisi keahlian: aplikasi web yang dipakai institusi, dan infrastruktur yang menjaga kegiatan belajar tetap berjalan."
+            />
+            <div className="scroll-x -mx-5 px-5 md:mx-0 md:px-0">
+              <div role="tablist" aria-label="Filter proyek" className="flex w-max gap-2">
+                {FILTERS.map(f => {
+                  const on = f.key === filter;
+                  return (
+                    <button key={f.key} role="tab" aria-selected={on} onClick={() => setFilter(f.key)}
+                            className={'whitespace-nowrap rounded-full border px-4 py-2 text-sm transition-colors ' +
+                              (on ? 'border-cyan-400/40 bg-cyan-400/10 text-cyan-200' : 'hairline text-slate-400 hover:text-slate-200')}>
+                      {f.label}
+                      <span className="ml-2 font-mono text-[11px] text-slate-500">
+                        {f.key === 'all' ? PROJECTS.length : PROJECTS.filter(p => p.filter === f.key).length}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          </div>
+        </Reveal>
+
+        <div className="mt-10 grid gap-5 md:grid-cols-2">
+          {list.map((p, i) => (
+            <Reveal key={p.title} delay={i * 60} className="h-full">
+              <ProjectCard p={p} />
+            </Reveal>
+          ))}
+        </div>
+
+        {list.length === 0 && (
+          <p className="mt-10 text-slate-400">Belum ada proyek pada kategori ini. Pilih kategori lain untuk melihat pekerjaan yang tersedia.</p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+/* ------------------------------------------------------------ experience */
+function Experience() {
+  return (
+    <section id="experience" className="scroll-mt-24 border-t hairline">
+      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <Reveal>
+          <SectionHead
+            index="04"
+            title="Experience"
+            lead="Empat peran, dari lapangan sampai ruang server fakultas."
+          />
+        </Reveal>
+
+        <ol className="mt-12 relative border-l hairline pl-7 sm:pl-9">
+          {EXPERIENCE.map((e, i) => (
+            <li key={e.role + e.period} className="relative pb-11 last:pb-0">
+              <span className={'absolute -left-[37px] top-1 grid h-[26px] w-[26px] place-items-center rounded-full border sm:-left-[45px] ' +
+                (e.current ? 'border-emerald-400/50 bg-emerald-400/10' : 'border-slate-600/50 bg-ink-850')}>
+                <span className={'h-2 w-2 rounded-full ' + (e.current ? 'bg-emerald-400' : 'bg-slate-500')} />
+              </span>
+
+              <Reveal delay={i * 60}>
+                <div className="rounded-2xl border hairline bg-ink-900/70 p-5 transition-colors hover:border-slate-500/35 sm:p-6">
+                  <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:justify-between">
+                    <div>
+                      <h3 className="font-display text-lg font-semibold text-slate-100">{e.role}</h3>
+                      <p className="mt-1 text-[15px] text-cyan-300">{e.org}</p>
+                    </div>
+                    <div className="flex shrink-0 items-center gap-1.5 rounded-lg border hairline bg-ink-950/60 px-2.5 py-1.5">
+                      <IconCal className="h-3.5 w-3.5 text-slate-500" />
+                      <span className="font-mono text-[11px] text-slate-400">{e.period}</span>
+                    </div>
+                  </div>
+                  <p className="mt-4 max-w-[70ch] leading-relaxed text-slate-400">{e.detail}</p>
+                </div>
+              </Reveal>
+            </li>
+          ))}
+        </ol>
+      </div>
+    </section>
+  );
+}
+
+/* --------------------------------------------------------------- contact */
+function Field({ id, label, type = 'text', value, onChange, placeholder, rows }) {
+  const base = 'mt-2 w-full rounded-xl border hairline bg-ink-950/70 px-4 py-3 text-[15px] text-slate-100 placeholder:text-slate-600 transition-colors focus:border-cyan-400/50';
+  return (
+    <div>
+      <label htmlFor={id} className="text-[13px] font-medium text-slate-400">{label}</label>
+      {rows
+        ? <textarea id={id} rows={rows} value={value} onChange={onChange} placeholder={placeholder} className={base + ' resize-none'} />
+        : <input id={id} type={type} value={value} onChange={onChange} placeholder={placeholder} className={base} />}
+    </div>
+  );
+}
+
+function Contact() {
+  const [name, setName] = useState('');
+  const [from, setFrom] = useState('');
+  const [msg, setMsg] = useState('');
+
+  const ready = name.trim() && msg.trim();
+  const mailto = 'mailto:' + EMAIL
+    + '?subject=' + encodeURIComponent('Project inquiry — ' + (name.trim() || 'Halo'))
+    + '&body=' + encodeURIComponent(msg + '\n\n— ' + name + (from ? ' (' + from + ')' : ''));
+
+  const links = [
+    { Icon: IconMail,     label: 'Email',    value: EMAIL,    href: 'mailto:' + EMAIL },
+    { Icon: IconLinkedin, label: 'LinkedIn', value: LINKEDIN, href: 'https://' + LINKEDIN },
+    { Icon: IconGithub,   label: 'GitHub',   value: 'github.com/asadalwathan', href: 'https://github.com' },
+    { Icon: IconPin,      label: 'Location', value: 'Bekasi, Jawa Barat', href: null },
+  ];
+
+  return (
+    <section id="contact" className="scroll-mt-24 border-t hairline bg-ink-950/40">
+      <div className="mx-auto max-w-6xl px-5 py-20 sm:px-8 sm:py-28">
+        <Reveal>
+          <SectionHead
+            index="05"
+            title="Get in touch"
+            lead="Punya jaringan yang perlu dirapikan atau aplikasi web yang perlu dibangun? Kirim detailnya, saya balas secepatnya."
+          />
+        </Reveal>
+
+        <div className="mt-10 grid gap-5 lg:grid-cols-[.9fr_1.1fr]">
+          <Reveal>
+            <div className="flex h-full flex-col justify-between rounded-2xl border hairline bg-ink-900/70 p-6 sm:p-7">
+              <ul className="space-y-2.5">
+                {links.map(l => {
+                  const inner = (
+                    <span className="flex items-center gap-3.5">
+                      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border hairline bg-ink-850 text-slate-400 transition-colors group-hover:border-cyan-400/40 group-hover:text-cyan-300">
+                        <l.Icon className="h-[18px] w-[18px]" />
+                      </span>
+                      <span className="min-w-0">
+                        <span className="block text-[12px] text-slate-500">{l.label}</span>
+                        <span className="block truncate text-[14px] text-slate-200">{l.value}</span>
+                      </span>
+                    </span>
+                  );
+                  return (
+                    <li key={l.label}>
+                      {l.href
+                        ? <a href={l.href} target={l.href.startsWith('http') ? '_blank' : undefined} rel="noreferrer"
+                             className="group block rounded-xl p-2 transition-colors hover:bg-ink-850/70">{inner}</a>
+                        : <div className="group block rounded-xl p-2">{inner}</div>}
+                    </li>
+                  );
+                })}
+              </ul>
+
+              <div className="mt-7 flex items-center gap-2.5 rounded-xl border border-emerald-400/20 bg-emerald-400/[.06] px-4 py-3">
+                <span className="h-2 w-2 shrink-0 rounded-full bg-emerald-400" />
+                <p className="text-[13px] text-emerald-200/90">Tersedia untuk proyek IT &amp; web mulai sekarang.</p>
+              </div>
+            </div>
+          </Reveal>
+
+          <Reveal delay={80}>
+            <div className="rounded-2xl border hairline bg-ink-900/70 p-6 sm:p-7">
+              <div className="grid gap-4 sm:grid-cols-2">
+                <Field id="cf-name" label="Nama" value={name} onChange={e => setName(e.target.value)} placeholder="Nama Anda" />
+                <Field id="cf-email" label="Email" type="email" value={from} onChange={e => setFrom(e.target.value)} placeholder="nama@perusahaan.com" />
+              </div>
+              <div className="mt-4">
+                <Field id="cf-msg" label="Pesan" rows={5} value={msg} onChange={e => setMsg(e.target.value)}
+                       placeholder="Ceritakan kebutuhan Anda: jaringan, server ujian, atau aplikasi web." />
+              </div>
+
+              <div className="mt-5 flex flex-wrap items-center gap-4">
+                <a href={ready ? mailto : undefined}
+                   aria-disabled={!ready}
+                   onClick={e => { if (!ready) e.preventDefault(); }}
+                   className={'inline-flex items-center gap-2 rounded-full px-6 py-3 text-sm font-semibold transition-colors ' +
+                     (ready ? 'bg-cyan-400 text-ink-950 hover:bg-cyan-300' : 'cursor-not-allowed bg-ink-700 text-slate-500')}>
+                  Send message
+                  <IconArrow className="h-4 w-4" />
+                </a>
+                <p className="text-[12px] text-slate-500">
+                  {ready ? 'Pesan akan terbuka di aplikasi email Anda.' : 'Isi nama dan pesan untuk mengirim.'}
+                </p>
+              </div>
+            </div>
+          </Reveal>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+/* ---------------------------------------------------------------- footer */
+function Footer() {
+  return (
+    <footer className="border-t hairline">
+      <div className="mx-auto flex max-w-6xl flex-col gap-6 px-5 py-9 sm:px-8 md:flex-row md:items-center md:justify-between">
+        <div>
+          <p className="font-display text-[15px] font-medium text-slate-200">Muhammad Asad Alwathan</p>
+          <p className="mt-1 text-[13px] text-slate-500">© {new Date().getFullYear()} · IT Specialist &amp; Web Developer, Bekasi.</p>
+        </div>
+        <nav aria-label="Tautan cepat" className="flex flex-wrap gap-x-5 gap-y-2">
+          {NAV.map(n => (
+            <a key={n.id} href={'#' + n.id} onClick={e => { e.preventDefault(); scrollTo(n.id); }}
+               className="link-underline text-[13px] text-slate-400 hover:text-cyan-300">{n.label}</a>
+          ))}
+        </nav>
+      </div>
+    </footer>
+  );
+}
+
+/* ------------------------------------------------------------------- app */
+function App() {
+  const [active, setActive] = useState('home');
+
+  useEffect(() => {
+    const ids = NAV.map(n => n.id);
+    const onScroll = () => {
+      const line = window.scrollY + 140;
+      let current = ids[0];
+      for (const id of ids) {
+        const el = document.getElementById(id);
+        if (el && el.offsetTop <= line) current = id;
+      }
+      if (window.innerHeight + window.scrollY >= document.body.scrollHeight - 80) current = 'contact';
+      setActive(current);
+    };
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    window.addEventListener('resize', onScroll);
+    return () => { window.removeEventListener('scroll', onScroll); window.removeEventListener('resize', onScroll); };
+  }, []);
+
+  return (
+    <div className="min-h-screen bg-ink-900">
+      <Header active={active} />
+      <main>
+        <Hero />
+        <Skills />
+        <Certifications />
+        <Projects />
+        <Experience />
+        <Contact />
+      </main>
+      <Footer />
+    </div>
+  );
+}
+
+ReactDOM.createRoot(document.getElementById('root')).render(<App />);
+</script>
+</body>
+</html>
